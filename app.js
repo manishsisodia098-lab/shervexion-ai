@@ -641,6 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
             tasks = parsed.tasks;
             saveTasks();
             renderTasks();
+            
             alert('Backup restored successfully.');
             if (settingsModal) settingsModal.classList.remove('open');
           } else {
@@ -654,3 +655,177 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+(function initAiStudyAssistant() {
+  const form = document.getElementById('aiStudyForm');
+  if (!form) return;
+
+  const langSelect = document.getElementById('aiStudyLang');
+  const sampleSelect = document.getElementById('aiStudyQuickTopic');
+  const topicInput = document.getElementById('aiStudyInput');
+  const errorBox = document.getElementById('aiStudyError');
+  const submitBtn = document.getElementById('aiStudySubmitBtn');
+  const clearBtn = document.getElementById('aiStudyClearBtn');
+  const loader = document.getElementById('aiStudyLoader');
+  const outputBox = document.getElementById('aiStudyOutput');
+  const subjectBadge = document.getElementById('aiStudySubjectBadge');
+  const explanationEl = document.getElementById('aiStudyExplanation');
+  const notesListEl = document.getElementById('aiStudyNotesList');
+  const mcqListEl = document.getElementById('aiStudyMcqList');
+  const saveTaskBtn = document.getElementById('aiStudySaveTaskBtn');
+
+  let lastTopicTitle = '';
+
+  function showError(msg) {
+    if (!errorBox) return;
+    errorBox.textContent = msg;
+    errorBox.style.display = msg ? 'block' : 'none';
+  }
+
+  if (sampleSelect && topicInput) {
+    sampleSelect.addEventListener('change', () => {
+      if (sampleSelect.value) {
+        topicInput.value = sampleSelect.value;
+        showError('');
+      }
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener('click', () => {
+      if (topicInput) topicInput.value = '';
+      if (sampleSelect) sampleSelect.value = '';
+      if (outputBox) outputBox.style.display = 'none';
+      showError('');
+    });
+  }
+
+  if (saveTaskBtn) {
+    saveTaskBtn.addEventListener('click', () => {
+      const taskTitleInput = document.getElementById('taskTitle');
+      const navProdBtn = document.querySelector('[data-view="productivity"]');
+      if (navProdBtn) navProdBtn.click();
+      if (taskTitleInput) {
+        taskTitleInput.value = 'Revise: ' + (lastTopicTitle || 'AI Study Topic');
+        taskTitleInput.focus();
+      }
+    });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showError('');
+
+    const topic = (topicInput?.value || '').trim();
+    const language = langSelect?.value || 'Hinglish';
+
+    if (topic.length < 3) {
+      showError('Please enter at least 3 characters for your study topic or notes.');
+      return;
+    }
+
+    lastTopicTitle = topic.slice(0, 60);
+    if (submitBtn) submitBtn.disabled = true;
+    if (loader) loader.style.display = 'block';
+    if (outputBox) outputBox.style.display = 'none';
+
+    try {
+      const res = await fetch('/api/study', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, language })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok || !data.ok || !data.result) {
+        showError(data.error || 'Could not generate study response. Please try again.');
+        return;
+      }
+
+      const result = data.result;
+
+      if (subjectBadge) {
+        subjectBadge.textContent = 'Subject: ' + (result.subject || 'General Study') + ' (' + language + ')';
+      }
+
+      if (explanationEl) {
+        explanationEl.textContent = result.explanation || '';
+      }
+
+      if (notesListEl) {
+        notesListEl.innerHTML = '';
+        const notes = Array.isArray(result.shortNotes) ? result.shortNotes : [];
+        notes.forEach((note) => {
+          const li = document.createElement('li');
+          li.style.marginBottom = '4px';
+          li.textContent = note;
+          notesListEl.appendChild(li);
+        });
+      }
+
+      if (mcqListEl) {
+        mcqListEl.innerHTML = '';
+        const mcqs = Array.isArray(result.mcqs) ? result.mcqs : [];
+        mcqs.forEach((q, idx) => {
+          const card = document.createElement('div');
+          card.style.padding = '10px';
+          card.style.borderRadius = '8px';
+          card.style.background = 'rgba(255,255,255,0.03)';
+          card.style.border = '1px solid rgba(255,255,255,0.08)';
+
+          const qTitle = document.createElement('div');
+          qTitle.style.fontSize = '13.5px';
+          qTitle.style.fontWeight = '600';
+          qTitle.style.marginBottom = '8px';
+          qTitle.textContent = 'Q' + (idx + 1) + '. ' + (q.question || '');
+          card.appendChild(qTitle);
+
+          const feedback = document.createElement('div');
+          feedback.style.fontSize = '12.5px';
+          feedback.style.marginTop = '8px';
+          feedback.style.display = 'none';
+
+          const options = Array.isArray(q.options) ? q.options : [];
+          options.forEach((optText, optIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String.fromCharCode(65 + optIdx) + '. ' + optText;
+            btn.style.display = 'block';
+            btn.style.width = '100%';
+            btn.style.textAlign = 'left';
+            btn.style.padding = '7px 10px';
+            btn.style.marginBottom = '5px';
+            btn.style.borderRadius = '6px';
+            btn.style.border = '1px solid rgba(255,255,255,0.14)';
+            btn.style.background = 'transparent';
+            btn.style.color = 'inherit';
+            btn.style.fontSize = '13px';
+            btn.style.cursor = 'pointer';
+
+            btn.addEventListener('click', () => {
+              const isCorrect = optIdx === Number(q.answerIndex);
+              btn.style.borderColor = isCorrect ? '#22c55e' : '#ff3b5c';
+              btn.style.background = isCorrect ? 'rgba(34,197,94,0.16)' : 'rgba(255,59,92,0.16)';
+              feedback.style.display = 'block';
+              feedback.style.color = isCorrect ? '#4ade80' : '#ff6b86';
+              const correctLetter = String.fromCharCode(65 + Number(q.answerIndex || 0));
+              feedback.textContent = (isCorrect ? 'Correct! ' : 'Incorrect (Answer: ' + correctLetter + '). ') + (q.explanation || '');
+            });
+
+            card.appendChild(btn);
+          });
+
+          card.appendChild(feedback);
+          mcqListEl.appendChild(card);
+        });
+      }
+
+      if (outputBox) outputBox.style.display = 'block';
+    } catch (err) {
+      showError('Network error while connecting to AI Study Engine. Please check internet and retry.');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (loader) loader.style.display = 'none';
+    }
+  });
+})();

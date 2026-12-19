@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHERVEXION AI — Enterprise Workspace</title>
+  1. SHERVEXION AI — Student Study & Exam Workspace 
   <meta name="description" content="SHERVEXION AI Workspace: Productivity Studio, Structured Document Studio, and Dual-Print Education Studio." />
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
@@ -31,34 +31,20 @@
         <div class="sidebar-group">
           <div class="sidebar-label">Active Studios</div>
           <button type="button" class="studio-nav-btn active" data-studio="productivity">
-            <span>Productivity Studio</span>
+            Productivity Studio ➔ Study &amp; Revision Planner
             <span class="badge badge-live">Live</span>
           </button>
           <button type="button" class="studio-nav-btn" data-studio="documents">
-            <span>AI Document Studio</span>
+            AI Document Studio ➔ Notes &amp; Cheat-Sheet Studio
             <span class="badge badge-live">Live</span>
           </button>
           <button type="button" class="studio-nav-btn" data-studio="education">
-            <span>Education Studio</span>
+            Education Studio ➔ AI Study &amp; Exam Studio
             <span class="badge badge-live">Live</span>
           </button>
         </div>
 
-        <div class="sidebar-group">
-          <div class="sidebar-label">Roadmap Suites</div>
-          <button type="button" class="studio-nav-btn" data-studio="intelligence">
-            <span>Business Intelligence</span>
-            <span class="badge badge-soon">Soon</span>
-          </button>
-          <button type="button" class="studio-nav-btn" data-studio="marketing">
-            <span>Brand &amp; Marketing</span>
-            <span class="badge badge-soon">Soon</span>
-          </button>
-          <button type="button" class="studio-nav-btn" data-studio="operations">
-            <span>Business Operations</span>
-            <span class="badge badge-soon">Soon</span>
-          </button>
-        </div>
+        
 
         <div class="sidebar-group">
           <div class="sidebar-label">Workspace &amp; Data</div>
@@ -119,48 +105,51 @@
               <span id="progressStatsText" style="font-size: 12px; color: var(--text-secondary);">0/0 total items done (0/0 milestones completed).</span>
             </div>
             <div class="progress-track">
-              <div id="progressBarFill" class="progress-fill"></div>
-            </div>
+            <div id="progressBarFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Compact Quick-Add Task / Milestone Form -->
+      <div class="panel no-print">
+        <div class="card-header" style="margin-bottom: 12px;">
+          <h3 id="taskFormHeading" style="font-size: 14.5px; margin: 0;">Add Study Task or Revision Goal</h3>
+          <span style="font-size: 11px; color: var(--text-muted);">Local Auto-Save</span>
+        </div>
+        <form id="taskForm" novalidate>
+          <input type="hidden" id="editTaskId" value="" />
+          <div class="field" style="margin-bottom: 10px;">
+            <label for="taskTitle">Title *</label>
+            <input type="text" id="taskTitle" class="input" placeholder="e.g. Revise Class 10 Light Chapter + 20 MCQs" required />
           </div>
 
-          <!-- Compact Quick-Add Task / Milestone Form -->
-          <div class="panel no-print">
-            <div class="card-header" style="margin-bottom: 10px;">
-              <h3 id="taskFormHeading" style="font-size: 14.5px; font-weight: 700;">Add Task or Project Milestone</h3>
-              <span style="font-size: 11px; color: var(--text-muted);">Local Auto-Save</span>
+          <div class="compact-form-grid" style="margin-bottom: 10px;">
+            <div class="field">
+              <label for="taskProject">Subject / Chapter</label>
+              <input type="text" id="taskProject" class="input" placeholder="e.g. Physics / Board Exam" />
             </div>
-            <form id="taskForm" novalidate>
-              <input type="hidden" id="editTaskId" value="" />
-              <div class="field" style="margin-bottom: 10px;">
-                <label for="taskTitle">Title *</label>
-                <input type="text" id="taskTitle" class="input" placeholder="e.g. Finalize Q2 client proposal" maxlength="120" required />
-              </div>
-
-              <div class="compact-form-grid" style="margin-bottom: 10px;">
-                <div class="field">
-                  <label for="taskProject">Project</label>
-                  <input type="text" id="taskProject" class="input" placeholder="e.g. Core Launch" maxlength="60" />
-                </div>
-                <div class="field">
-                  <label for="taskType">Type</label>
-                  <select id="taskType" class="select">
-                    <option value="Daily Task">Daily Task</option>
-                    <option value="Milestone">Milestone</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="taskPriority">Priority</label>
-                  <select id="taskPriority" class="select">
-                    <option value="High">High</option>
-                    <option value="Medium" selected>Medium</option>
-                    <option value="Low">Low</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="taskDeadline">Deadline</label>
-                  <input type="date" id="taskDeadline" class="input" />
-                </div>
-              </div>
+            <div class="field">
+              <label for="taskType">Type</label>
+              <select id="taskType" class="select">
+                <option value="Daily Task">Daily Task</option>
+                <option value="Milestone">Milestone</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="taskPriority">Priority</label>
+              <select id="taskPriority" class="select">
+                <option value="High">High</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="taskDeadline">Deadline</label>
+              <input type="date" id="taskDeadline" class="input" />
+            </div>
+          </div>
+            
+                
+            
 
               <div id="taskFormError" class="form-error"></div>
               <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
@@ -272,6 +261,72 @@
           <div class="disclosure-note no-print">
             <strong>Education &amp; Teacher Studio:</strong> Create or edit bilingual worksheets and test papers inline. Use the dual-print buttons below to print a separate <strong>Student Copy</strong> (hides answers) or <strong>Teacher Answer Key</strong> on clean A4 paper.
           </div>
+<div class="panel no-print" id="aiStudyAssistantPanel" style="border: 1px solid rgba(255, 59, 92, 0.35); margin-bottom: 16px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+    <h2 style="font-size:16px; margin:0;">AI Study &amp; Exam Assistant</h2>
+    <span style="font-size:11px; padding:3px 8px; border-radius:999px; background:rgba(255,59,92,0.14); color:#ff6b86; font-weight:600;">LIVE AI</span>
+  </div>
+  <p style="font-size:13px; opacity:0.85; margin-bottom:12px;">Enter any chapter, concept, or revision notes (max 2,000 chars) to get a simple explanation, 5 short notes, and 5 exam MCQs.</p>
+
+  <form id="aiStudyForm" novalidate>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="field">
+        <label for="aiStudyLang">Output Language</label>
+        <select id="aiStudyLang">
+          <option value="Hinglish" selected>Hinglish (Hindi + English Mix)</option>
+          <option value="Hindi">Hindi (हिंदी)</option>
+          <option value="English">English</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="aiStudyQuickTopic">Quick Sample Topic</label>
+        <select id="aiStudyQuickTopic">
+          <option value="">-- Choose a sample or type below --</option>
+          <option value="Newton's Laws of Motion with daily life examples">Physics: Newton's Laws of Motion</option>
+          <option value="Photosynthesis process, equation, and importance in plants">Biology: Photosynthesis Process</option>
+          <option value="Fundamental Rights in the Indian Constitution (Articles 12-35)">Polity: Fundamental Rights of India</option>
+          <option value="Quadratic Equations: discriminant, roots, and real-world applications">Maths: Quadratic Equations</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px;">
+      <label for="aiStudyInput">Topic or Study Notes</label>
+      <textarea id="aiStudyInput" rows="4" maxlength="2000" placeholder="Example: Explain Ohm's Law, its formula, SI unit, and limitations for Class 10 board exam..."></textarea>
+    </div>
+
+    <div id="aiStudyError" style="display:none; color:#ff6b86; font-size:13px; margin-bottom:10px;"></div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button type="submit" id="aiStudySubmitBtn" class="btn btn-primary">Generate Explanation &amp; MCQs</button>
+      <button type="button" id="aiStudyClearBtn" class="btn btn-secondary">Clear</button>
+    </div>
+  </form>
+
+  <div id="aiStudyLoader" style="display:none; margin-top:14px; font-size:13px; opacity:0.9;">Generating exam notes and 5 MCQs...</div>
+
+  <div id="aiStudyOutput" style="display:none; margin-top:16px; border-top:1px solid rgba(255,255,255,0.1); padding-top:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+      <span id="aiStudySubjectBadge" style="font-size:12px; font-weight:600; color:#ff6b86;"></span>
+      <button type="button" id="aiStudySaveTaskBtn" class="btn btn-secondary" style="font-size:12px; padding:6px 10px;">+ Add Revision to Task Planner</button>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <h3 style="font-size:14px; margin-bottom:6px;">1. Simple Concept Explanation</h3>
+      <div id="aiStudyExplanation" style="font-size:13.5px; line-height:1.6; white-space:pre-line; background:rgba(255,255,255,0.03); padding:10px; border-radius:8px;"></div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <h3 style="font-size:14px; margin-bottom:6px;">2. Key Exam Short Notes</h3>
+      <ul id="aiStudyNotesList" style="font-size:13.5px; line-height:1.55; padding-left:18px; margin:0;"></ul>
+    </div>
+
+    <div>
+      <h3 style="font-size:14px; margin-bottom:8px;">3. Practice Exam MCQs (Tap an option to check)</h3>
+      <div id="aiStudyMcqList" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </div>
+  </div>
+</div>
 
           <div class="panel no-print">
             <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 10px;">Add Question to Worksheet</h2>
