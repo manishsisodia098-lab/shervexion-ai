@@ -1,0 +1,656 @@
+/* SHERVEXION AI — Complete Client-Side Business, Productivity & Education Engine */
+document.addEventListener('DOMContentLoaded', () => {
+  const STORAGE_KEYS = {
+    TASKS: 'shervexion_prod_tasks_v2',
+    PREFS: 'shervexion_prefs_v2',
+    FEEDBACK: 'shervexion_feedback_v2',
+    EDU_PAPER: 'shervexion_edu_paper_v2'
+  };
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[m]));
+  }
+
+  /* =========================================================
+     1. DISPLAY PREFERENCES (Text Size & Surface Contrast)
+     ========================================================= */
+  function loadPrefs() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || '{}');
+      document.body.classList.remove('text-small', 'text-large', 'contrast-high');
+      if (saved.textSize === 'small') document.body.classList.add('text-small');
+      if (saved.textSize === 'large') document.body.classList.add('text-large');
+      if (saved.contrast === 'high') document.body.classList.add('contrast-high');
+
+      const sizeEl = document.getElementById('prefTextSize');
+      const contrastEl = document.getElementById('prefContrast');
+      if (sizeEl && saved.textSize) sizeEl.value = saved.textSize;
+      if (contrastEl && saved.contrast) contrastEl.value = saved.contrast;
+    } catch (e) {
+      // Ignore storage read errors
+    }
+  }
+  loadPrefs();
+
+  const settingsModal = document.getElementById('settingsModal');
+  const openSettingsBtn = document.getElementById('openSettingsBtn');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const savePrefsBtn = document.getElementById('savePrefsBtn');
+
+  if (openSettingsBtn && settingsModal) {
+    openSettingsBtn.addEventListener('click', () => settingsModal.classList.add('open'));
+  }
+  if (closeSettingsBtn && settingsModal) {
+    closeSettingsBtn.addEventListener('click', () => settingsModal.classList.remove('open'));
+  }
+  if (savePrefsBtn) {
+    savePrefsBtn.addEventListener('click', () => {
+      const textSize = document.getElementById('prefTextSize')?.value || 'default';
+      const contrast = document.getElementById('prefContrast')?.value || 'standard';
+      localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify({ textSize, contrast }));
+      loadPrefs();
+      if (settingsModal) settingsModal.classList.remove('open');
+    });
+  }
+
+  /* =========================================================
+     2. HOMEPAGE FEEDBACK FORM (Validated Local Storage)
+     ========================================================= */
+  const homeFeedbackForm = document.getElementById('homeFeedbackForm');
+  if (homeFeedbackForm) {
+    homeFeedbackForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = (document.getElementById('fbName')?.value || '').trim();
+      const category = document.getElementById('fbCategory')?.value || 'General';
+      const message = (document.getElementById('fbMessage')?.value || '').trim();
+      const errEl = document.getElementById('fbError');
+      const okEl = document.getElementById('fbSuccess');
+
+      if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+      if (okEl) okEl.style.display = 'none';
+
+      if (name.length < 2) {
+        if (errEl) { errEl.textContent = 'Please enter your name (at least 2 characters).'; errEl.classList.add('visible'); }
+        return;
+      }
+      if (message.length < 8) {
+        if (errEl) { errEl.textContent = 'Please enter a valid suggestion (at least 8 characters).'; errEl.classList.add('visible'); }
+        return;
+      }
+
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.FEEDBACK) || '[]');
+        list.unshift({ name, category, message, savedAt: new Date().toISOString() });
+        localStorage.setItem(STORAGE_KEYS.FEEDBACK, JSON.stringify(list.slice(0, 30)));
+        homeFeedbackForm.reset();
+        if (okEl) {
+          okEl.textContent = 'Feedback note saved locally on this device.';
+          okEl.style.display = 'block';
+        }
+      } catch (err) {
+        if (errEl) { errEl.textContent = 'Unable to save locally. Please check browser storage.'; errEl.classList.add('visible'); }
+      }
+    });
+  }
+
+  /* =========================================================
+     3. WORKSPACE NAVIGATION & SIDEBAR SWITCHING
+     ========================================================= */
+  const studioNavBtns = document.querySelectorAll('.studio-nav-btn[data-studio]');
+  const studioViews = document.querySelectorAll('.studio-view');
+  const activeStudioTitle = document.getElementById('activeStudioTitle');
+  const appSidebar = document.getElementById('appSidebar');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+  const STUDIO_LABELS = {
+    productivity: 'Productivity Studio',
+    documents: 'AI Document Studio',
+    education: 'Education Studio',
+    intelligence: 'Business Intelligence (Coming Soon)',
+    marketing: 'Brand & Marketing (Coming Soon)',
+    operations: 'Business Operations (Coming Soon)'
+  };
+
+  function activateStudio(studioKey) {
+    const key = STUDIO_LABELS[studioKey] ? studioKey : 'productivity';
+    studioNavBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.studio === key);
+    });
+    studioViews.forEach((view) => {
+      view.style.display = view.id === `view-${key}` ? 'block' : 'none';
+    });
+    if (activeStudioTitle) activeStudioTitle.textContent = STUDIO_LABELS[key];
+    if (appSidebar) appSidebar.classList.remove('open');
+    if (sidebarBackdrop) sidebarBackdrop.classList.remove('open');
+  }
+
+  if (studioNavBtns.length) {
+    studioNavBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.studio;
+        history.replaceState(null, '', `#${target}`);
+        activateStudio(target);
+      });
+    });
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash && STUDIO_LABELS[initialHash]) {
+      activateStudio(initialHash);
+    }
+  }
+
+  if (mobileMenuBtn && appSidebar && sidebarBackdrop) {
+    mobileMenuBtn.addEventListener('click', () => {
+      appSidebar.classList.add('open');
+      sidebarBackdrop.classList.add('open');
+    });
+    sidebarBackdrop.addEventListener('click', () => {
+      appSidebar.classList.remove('open');
+      sidebarBackdrop.classList.remove('open');
+    });
+  }
+
+  /* =========================================================
+     4. PRODUCTIVITY STUDIO (Separate Tasks & Milestones + Filters)
+     ========================================================= */
+  let tasks = [];
+  let lastDeletedTask = null;
+  let undoTimer = null;
+
+  function loadTasks() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.TASKS) || '[]');
+      tasks = Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      tasks = [];
+    }
+  }
+
+  function saveTasks() {
+    localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
+  }
+
+  const taskForm = document.getElementById('taskForm');
+  const taskListContainer = document.getElementById('taskListContainer');
+  const taskFilter = document.getElementById('taskFilter');
+  const undoToast = document.getElementById('undoToast');
+  const undoToastMsg = document.getElementById('undoToastMsg');
+  const undoRestoreBtn = document.getElementById('undoRestoreBtn');
+
+  function showUndoToast(item) {
+    lastDeletedTask = item;
+    if (!undoToast || !undoToastMsg) return;
+    undoToastMsg.textContent = `Deleted "${item.title.slice(0, 30)}"`;
+    undoToast.classList.add('visible');
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => {
+      undoToast.classList.remove('visible');
+      lastDeletedTask = null;
+    }, 7000);
+  }
+
+  if (undoRestoreBtn) {
+    undoRestoreBtn.addEventListener('click', () => {
+      if (!lastDeletedTask) return;
+      tasks.unshift(lastDeletedTask);
+      lastDeletedTask = null;
+      saveTasks();
+      renderTasks();
+      if (undoToast) undoToast.classList.remove('visible');
+    });
+  }
+
+  function buildItemRowHTML(item) {
+    const prioClass =
+      item.priority === 'High'
+        ? 'badge-high'
+        : item.priority === 'Low'
+        ? 'badge-low'
+        : 'badge-medium';
+    const deadlineStr = item.deadline ? ` &bull; Due: ${escapeHTML(item.deadline)}` : '';
+    const projectStr = item.project ? `Project: ${escapeHTML(item.project)} &bull; ` : '';
+
+    return `
+      <div class="task-row ${item.completed ? 'completed' : ''}" data-id="${escapeHTML(item.id)}">
+        <div class="task-left">
+          <input type="checkbox" class="task-check" ${item.completed ? 'checked' : ''} aria-label="Mark completed" />
+          <div>
+            <div class="task-title">${escapeHTML(item.title)}</div>
+            <div class="task-meta">${projectStr}${escapeHTML(item.type)}${deadlineStr}</div>
+          </div>
+        </div>
+        <div class="task-actions">
+          <span class="badge ${prioClass}">${escapeHTML(item.priority)}</span>
+          <button type="button" class="btn btn-secondary btn-xs edit-task-btn">Edit</button>
+          <button type="button" class="btn btn-danger-ghost btn-xs del-task-btn">Delete</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderTasks() {
+    if (!taskListContainer) return;
+    const total = tasks.length;
+    const done = tasks.filter((t) => t.completed).length;
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+    const pctLabel = document.getElementById('progressPercentLabel');
+    const statsText = document.getElementById('progressStatsText');
+    const barFill = document.getElementById('progressBarFill');
+
+    if (pctLabel) pctLabel.textContent = `${pct}% Complete`;
+    if (statsText) {
+      const mTotal = tasks.filter((t) => t.type === 'Milestone').length;
+      const mDone = tasks.filter((t) => t.type === 'Milestone' && t.completed).length;
+      statsText.textContent = `${done}/${total} total items done (${mDone}/${mTotal} milestones completed).`;
+    }
+    if (barFill) barFill.style.width = `${pct}%`;
+
+    const filterVal = taskFilter ? taskFilter.value : 'all';
+    const filtered = tasks.filter((t) => {
+      if (filterVal === 'pending') return !t.completed;
+      if (filterVal === 'completed') return t.completed;
+      if (filterVal === 'Milestone') return t.type === 'Milestone';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      taskListContainer.innerHTML =
+        '<p style="color: var(--text-muted); font-size: 13.5px; padding: 8px 0;">No matching items. Add a Daily Task or Project Milestone above.</p>';
+      return;
+    }
+
+    const milestones = filtered.filter((t) => t.type === 'Milestone');
+    const dailyTasks = filtered.filter((t) => t.type !== 'Milestone');
+
+    let html = '';
+    if (milestones.length > 0) {
+      html += `<div class="sidebar-label" style="margin: 6px 0 8px;">Project Milestones (${milestones.length})</div>`;
+      html += milestones.map(buildItemRowHTML).join('');
+    }
+    if (dailyTasks.length > 0) {
+      html += `<div class="sidebar-label" style="margin: 14px 0 8px;">Daily Tasks (${dailyTasks.length})</div>`;
+      html += dailyTasks.map(buildItemRowHTML).join('');
+    }
+    taskListContainer.innerHTML = html;
+  }
+
+  if (taskForm) {
+    loadTasks();
+    renderTasks();
+
+    const cancelEditBtn = document.getElementById('cancelEditTaskBtn');
+    const saveTaskBtn = document.getElementById('saveTaskBtn');
+    const formHeading = document.getElementById('taskFormHeading');
+
+    function resetTaskFormMode() {
+      taskForm.reset();
+      const editField = document.getElementById('editTaskId');
+      if (editField) editField.value = '';
+      if (formHeading) formHeading.textContent = 'Add Task or Project Milestone';
+      if (saveTaskBtn) saveTaskBtn.textContent = 'Add to Planner';
+      if (cancelEditBtn) cancelEditBtn.style.display = 'none';
+    }
+
+    if (cancelEditBtn) {
+      cancelEditBtn.addEventListener('click', resetTaskFormMode);
+    }
+
+    taskForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('taskFormError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+
+      const title = (document.getElementById('taskTitle')?.value || '').trim();
+      const project = (document.getElementById('taskProject')?.value || '').trim();
+      const type = document.getElementById('taskType')?.value || 'Daily Task';
+      const priority = document.getElementById('taskPriority')?.value || 'Medium';
+      const deadline = document.getElementById('taskDeadline')?.value || '';
+      const editId = document.getElementById('editTaskId')?.value || '';
+
+      if (title.length < 2) {
+        if (errEl) {
+          errEl.textContent = 'Please enter a valid task or milestone title (minimum 2 characters).';
+          errEl.classList.add('visible');
+        }
+        return;
+      }
+
+      if (editId) {
+        const idx = tasks.findIndex((t) => t.id === editId);
+        if (idx !== -1) {
+          tasks[idx] = { ...tasks[idx], title, project, type, priority, deadline };
+        }
+      } else {
+        tasks.unshift({
+          id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title,
+          project,
+          type,
+          priority,
+          deadline,
+          completed: false,
+          createdAt: new Date().toISOString()
+        });
+      }
+
+      saveTasks();
+      renderTasks();
+      resetTaskFormMode();
+    });
+
+    if (taskFilter) {
+      taskFilter.addEventListener('change', renderTasks);
+    }
+
+    if (taskListContainer) {
+      taskListContainer.addEventListener('click', (e) => {
+        const row = e.target.closest('.task-row');
+        if (!row) return;
+        const id = row.dataset.id;
+        const idx = tasks.findIndex((t) => t.id === id);
+        if (idx === -1) return;
+
+        if (e.target.classList.contains('task-check')) {
+          tasks[idx].completed = e.target.checked;
+          saveTasks();
+          renderTasks();
+        } else if (e.target.classList.contains('edit-task-btn')) {
+          const item = tasks[idx];
+          document.getElementById('editTaskId').value = item.id;
+          document.getElementById('taskTitle').value = item.title;
+          document.getElementById('taskProject').value = item.project || '';
+          document.getElementById('taskType').value = item.type || 'Daily Task';
+          document.getElementById('taskPriority').value = item.priority || 'Medium';
+          document.getElementById('taskDeadline').value = item.deadline || '';
+          if (formHeading) formHeading.textContent = 'Edit Planner Item';
+          if (saveTaskBtn) saveTaskBtn.textContent = 'Save Changes';
+          if (cancelEditBtn) cancelEditBtn.style.display = 'inline-flex';
+          taskForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else if (e.target.classList.contains('del-task-btn')) {
+          const removed = tasks.splice(idx, 1)[0];
+          saveTasks();
+          renderTasks();
+          showUndoToast(removed);
+        }
+      });
+    }
+  }
+
+  /* =========================================================
+     5. AI DOCUMENT STUDIO (Structured Templates + A4 Print)
+     ========================================================= */
+  const docBuilderForm = document.getElementById('docBuilderForm');
+  const businessDocSheet = document.getElementById('businessDocSheet');
+  const printBusinessDocBtn = document.getElementById('printBusinessDocBtn');
+  const copyBusinessDocBtn = document.getElementById('copyBusinessDocBtn');
+
+  if (docBuilderForm && businessDocSheet) {
+    docBuilderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('docFormError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+
+      const templateType = document.getElementById('docTemplateType')?.value || 'proposal';
+      const org = (document.getElementById('docOrgName')?.value || '').trim();
+      const client = (document.getElementById('docClientName')?.value || '').trim();
+      const title = (document.getElementById('docProjectTitle')?.value || '').trim();
+      const rawObjectives = (document.getElementById('docObjectives')?.value || '').trim();
+
+      if (!org || !client || !title || rawObjectives.length < 5) {
+        if (errEl) {
+          errEl.textContent = 'Please complete Organization, Client, Title, and Objectives before building.';
+          errEl.classList.add('visible');
+        }
+        return;
+      }
+
+      const today = new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+
+      const lines = rawObjectives
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((l) => `&bull; ${escapeHTML(l)}`)
+        .join('<br>');
+
+      const docHeading =
+        templateType === 'report'
+          ? 'PROFESSIONAL PERFORMANCE REPORT'
+          : templateType === 'brief'
+          ? 'CLIENT PROJECT BRIEF'
+          : 'BUSINESS PROPOSAL';
+
+      const sec2Label =
+        templateType === 'report'
+          ? '2. Key Operational Highlights &amp; Outcomes'
+          : templateType === 'brief'
+          ? '2. Project Requirements &amp; Target Deliverables'
+          : '2. Proposed Scope of Work &amp; Deliverables';
+
+      const sec3Label =
+        templateType === 'report'
+          ? '3. Next-Month Action Plan &amp; Review Sign-Off'
+          : '3. Execution Timeline &amp; Approval Sign-Off';
+
+      businessDocSheet.innerHTML = `
+        <div class="paper-header">
+          <h2 style="font-size: 20px; font-weight: 700;">${docHeading}: ${escapeHTML(title)}</h2>
+          <div class="paper-meta">Prepared by: <strong>${escapeHTML(org)}</strong> &bull; Prepared for: <strong>${escapeHTML(client)}</strong> &bull; Date: ${escapeHTML(today)}</div>
+        </div>
+        <div class="doc-block">
+          <strong>1. Executive Overview</strong>
+          <p style="margin-top: 6px;">This structured document outlines the objectives, operational scope, and delivery framework for <strong>${escapeHTML(title)}</strong> between <strong>${escapeHTML(org)}</strong> and <strong>${escapeHTML(client)}</strong>.</p>
+        </div>
+        <div class="doc-block">
+          <strong>${sec2Label}</strong>
+          <p style="margin-top: 6px; line-height: 1.7;">${lines}</p>
+        </div>
+        <div class="doc-block" style="border-bottom: none;">
+          <strong>${sec3Label}</strong>
+          <p style="margin-top: 6px;">Phase 1: Requirement Alignment &bull; Phase 2: Core Execution &bull; Phase 3: Final Handover &amp; Sign-Off.</p>
+          <p style="margin-top: 14px; font-size: 12.5px;">Authorized Signatory (${escapeHTML(org)}): ______________________ &nbsp;&nbsp; Client Acceptance (${escapeHTML(client)}): ______________________</p>
+        </div>
+      `;
+      businessDocSheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  if (printBusinessDocBtn) {
+    printBusinessDocBtn.addEventListener('click', () => {
+      document.body.classList.remove('print-student', 'print-answers');
+      window.print();
+    });
+  }
+
+  if (copyBusinessDocBtn && businessDocSheet) {
+    copyBusinessDocBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(businessDocSheet.innerText.trim());
+        const old = copyBusinessDocBtn.textContent;
+        copyBusinessDocBtn.textContent = 'Copied!';
+        setTimeout(() => { copyBusinessDocBtn.textContent = old; }, 1600);
+      } catch (e) {
+        alert('Select the document text directly to copy.');
+      }
+    });
+  }
+
+  /* =========================================================
+     6. EDUCATION STUDIO (Preserved Dual-Print Teacher Studio)
+     ========================================================= */
+  const eduQuestionForm = document.getElementById('eduQuestionForm');
+  const eduQuestionsSection = document.getElementById('eduQuestionsSection');
+  const eduAnswersList = document.getElementById('eduAnswersList');
+  const printStudentBtn = document.getElementById('printStudentBtn');
+  const printAnswersBtn = document.getElementById('printAnswersBtn');
+  const resetEduSampleBtn = document.getElementById('resetEduSampleBtn');
+
+  let eduItems = [
+    {
+      qEn: 'Which mirror is used as a rear-view mirror in vehicles?',
+      qHi: 'वाहनों में पश्च-दृश्य दर्पण के रूप में किस दर्पण का उपयोग किया जाता है?',
+      ans: 'Convex mirror / उत्तल दर्पण — Provides a wider field of view and forms an erect image.'
+    }
+  ];
+
+  function renderEduPaper() {
+    if (!eduQuestionsSection || !eduAnswersList) return;
+    const titleInput = document.getElementById('eduPaperTitle');
+    const metaInput = document.getElementById('eduPaperMeta');
+    const renderTitle = document.getElementById('renderPaperTitle');
+    const renderMeta = document.getElementById('renderPaperMeta');
+
+    if (renderTitle && titleInput) renderTitle.textContent = titleInput.value.trim() || 'Assessment Worksheet';
+    if (renderMeta && metaInput) renderMeta.textContent = metaInput.value.trim() || 'Subject & Marks';
+
+    eduQuestionsSection.innerHTML = eduItems
+      .map(
+        (item, idx) => `
+        <div class="q-block">
+          <strong>Q${idx + 1}.</strong> ${escapeHTML(item.qEn)}
+          ${item.qHi ? `<span class="q-hindi">${escapeHTML(item.qHi)}</span>` : ''}
+        </div>
+      `
+      )
+      .join('');
+
+    eduAnswersList.innerHTML = eduItems
+      .map(
+        (item, idx) => `
+        <div class="q-block">
+          <strong>Ans ${idx + 1}.</strong> ${escapeHTML(item.ans)}
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  if (eduQuestionForm) {
+    eduQuestionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('eduFormError');
+      if (errEl) { errEl.textContent = ''; errEl.classList.remove('visible'); }
+
+      const qEn = (document.getElementById('eduQuestionEn')?.value || '').trim();
+      const qHi = (document.getElementById('eduQuestionHi')?.value || '').trim();
+      const ans = (document.getElementById('eduAnswerText')?.value || '').trim();
+
+      if (qEn.length < 3 || ans.length < 1) {
+        if (errEl) {
+          errEl.textContent = 'Please enter both a Question (English) and an Answer Key entry.';
+          errEl.classList.add('visible');
+        }
+        return;
+      }
+
+      eduItems.push({ qEn, qHi, ans });
+      renderEduPaper();
+      document.getElementById('eduQuestionEn').value = '';
+      document.getElementById('eduQuestionHi').value = '';
+      document.getElementById('eduAnswerText').value = '';
+    });
+  }
+
+  if (resetEduSampleBtn) {
+    resetEduSampleBtn.addEventListener('click', () => {
+      eduItems = [
+        {
+          qEn: 'Which mirror is used as a rear-view mirror in vehicles?',
+          qHi: 'वाहनों में पश्च-दृश्य दर्पण के रूप में किस दर्पण का उपयोग किया जाता है?',
+          ans: 'Convex mirror / उत्तल दर्पण — Provides a wider field of view and forms an erect image.'
+        },
+        {
+          qEn: 'State Ohm’s Law and write its mathematical formula.',
+          qHi: 'ओम का नियम लिखिए तथा इसका गणितीय सूत्र बताइए।',
+          ans: 'At constant temperature, current (I) is directly proportional to voltage (V): V = I × R.'
+        }
+      ];
+      renderEduPaper();
+    });
+  }
+
+  if (printStudentBtn) {
+    printStudentBtn.addEventListener('click', () => {
+      document.body.classList.remove('print-answers');
+      document.body.classList.add('print-student');
+      window.print();
+    });
+  }
+
+  if (printAnswersBtn) {
+    printAnswersBtn.addEventListener('click', () => {
+      document.body.classList.remove('print-student');
+      document.body.classList.add('print-answers');
+      window.print();
+    });
+  }
+
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-student', 'print-answers');
+  });
+
+  /* =========================================================
+     7. JSON BACKUP EXPORT & RESTORE (Data Portability)
+     ========================================================= */
+  function downloadBackup() {
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      platform: 'SHERVEXION AI Workspace',
+      tasks,
+      preferences: JSON.parse(localStorage.getItem(STORAGE_KEYS.PREFS) || '{}')
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shervexion-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const exportBackupBtn = document.getElementById('exportBackupBtn');
+  const modalExportBtn = document.getElementById('modalExportBtn');
+  const importBackupInput = document.getElementById('importBackupInput');
+
+  if (exportBackupBtn) exportBackupBtn.addEventListener('click', downloadBackup);
+  if (modalExportBtn) modalExportBtn.addEventListener('click', downloadBackup);
+
+  if (importBackupInput) {
+    importBackupInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          if (Array.isArray(parsed.tasks)) {
+            tasks = parsed.tasks;
+            saveTasks();
+            renderTasks();
+            alert('Backup restored successfully.');
+            if (settingsModal) settingsModal.classList.remove('open');
+          } else {
+            alert('Invalid backup file format.');
+          }
+        } catch (err) {
+          alert('Could not read JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+});

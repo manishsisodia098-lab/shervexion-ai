@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHERVEXION AI — Enterprise Workspace</title>
+  <meta name="description" content="SHERVEXION AI Workspace: Productivity Studio, Structured Document Studio, and Dual-Print Education Studio." />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop no-print"></div>
+
+    <!-- Clean Studio Navigation Sidebar -->
+    <aside id="appSidebar" class="app-sidebar no-print" aria-label="Workspace Modules">
+      <div class="sidebar-top">
+        <a href="index.html" class="brand" aria-label="SHERVEXION AI Home">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://w3.org">
+            <path d="M4 5H17L13 10.5H4V5Z" fill="#F4F5F8"/>
+            <path d="M20 19H7L11 13.5H20V19Z" fill="#F4F5F8"/>
+            <rect x="17" y="5" width="3" height="3" fill="#DC143C"/>
+          </svg>
+          <span>SHERVEXION AI</span>
+        </a>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="sidebar-group">
+          <div class="sidebar-label">Active Studios</div>
+          <button type="button" class="studio-nav-btn active" data-studio="productivity">
+            <span>Productivity Studio</span>
+            <span class="badge badge-live">Live</span>
+          </button>
+          <button type="button" class="studio-nav-btn" data-studio="documents">
+            <span>AI Document Studio</span>
+            <span class="badge badge-live">Live</span>
+          </button>
+          <button type="button" class="studio-nav-btn" data-studio="education">
+            <span>Education Studio</span>
+            <span class="badge badge-live">Live</span>
+          </button>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-label">Roadmap Suites</div>
+          <button type="button" class="studio-nav-btn" data-studio="intelligence">
+            <span>Business Intelligence</span>
+            <span class="badge badge-soon">Soon</span>
+          </button>
+          <button type="button" class="studio-nav-btn" data-studio="marketing">
+            <span>Brand &amp; Marketing</span>
+            <span class="badge badge-soon">Soon</span>
+          </button>
+          <button type="button" class="studio-nav-btn" data-studio="operations">
+            <span>Business Operations</span>
+            <span class="badge badge-soon">Soon</span>
+          </button>
+        </div>
+
+        <div class="sidebar-group">
+          <div class="sidebar-label">Workspace &amp; Data</div>
+          <button type="button" id="openSettingsBtn" class="studio-nav-btn">
+            <span>Preferences &amp; Backup</span>
+          </button>
+          <a href="index.html" class="studio-nav-btn" style="text-decoration: none;">
+            <span>&larr; Back to Overview</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="workspace-main">
+      <header class="workspace-header no-print">
+        <div class="header-left">
+          <button type="button" id="mobileMenuBtn" class="btn btn-secondary btn-xs mobile-menu-btn" aria-label="Open Studio Menu">&#9776; Studios</button>
+          <strong id="activeStudioTitle">Productivity Studio</strong>
+        </div>
+        <button type="button" id="exportBackupBtn" class="btn btn-secondary btn-xs">Export JSON</button>
+      </header>
+
+      <main class="workspace-body">
+
+        <!-- =========================================================
+             1. PRODUCTIVITY STUDIO (COMPACT EXECUTIVE DASHBOARD)
+             ========================================================= -->
+        <section id="view-productivity" class="studio-view">
+
+          <!-- 2x2 Mobile Executive KPI Strip -->
+          <div class="kpi-grid no-print">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Items</div>
+              <div id="kpiTotal" class="kpi-value">0</div>
+              <div class="kpi-sub">Active planner</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending</div>
+              <div id="kpiPending" class="kpi-value">0</div>
+              <div class="kpi-sub">Remaining</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Completed</div>
+              <div id="kpiDone" class="kpi-value">0</div>
+              <div id="progressPercentLabel" class="kpi-sub">0% Complete</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Milestones</div>
+              <div id="kpiMilestones" class="kpi-value">0/0</div>
+              <div class="kpi-sub">Key targets</div>
+            </div>
+          </div>
+
+          <!-- Compact Progress Bar -->
+          <div class="panel no-print" style="padding: 12px 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span id="progressStatsText" style="font-size: 12px; color: var(--text-secondary);">0/0 total items done (0/0 milestones completed).</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressBarFill" class="progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- Compact Quick-Add Task / Milestone Form -->
+          <div class="panel no-print">
+            <div class="card-header" style="margin-bottom: 10px;">
+              <h3 id="taskFormHeading" style="font-size: 14.5px; font-weight: 700;">Add Task or Project Milestone</h3>
+              <span style="font-size: 11px; color: var(--text-muted);">Local Auto-Save</span>
+            </div>
+            <form id="taskForm" novalidate>
+              <input type="hidden" id="editTaskId" value="" />
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="taskTitle">Title *</label>
+                <input type="text" id="taskTitle" class="input" placeholder="e.g. Finalize Q2 client proposal" maxlength="120" required />
+              </div>
+
+              <div class="compact-form-grid" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="taskProject">Project</label>
+                  <input type="text" id="taskProject" class="input" placeholder="e.g. Core Launch" maxlength="60" />
+                </div>
+                <div class="field">
+                  <label for="taskType">Type</label>
+                  <select id="taskType" class="select">
+                    <option value="Daily Task">Daily Task</option>
+                    <option value="Milestone">Milestone</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="taskPriority">Priority</label>
+                  <select id="taskPriority" class="select">
+                    <option value="High">High</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="taskDeadline">Deadline</label>
+                  <input type="date" id="taskDeadline" class="input" />
+                </div>
+              </div>
+
+              <div id="taskFormError" class="form-error"></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+                <button type="submit" id="saveTaskBtn" class="btn btn-primary btn-sm">Add to Planner</button>
+                <button type="button" id="cancelEditTaskBtn" class="btn btn-secondary btn-sm" style="display: none;">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Schedule & Milestones with Separate Status + Priority Filters -->
+          <div class="panel no-print">
+            <div class="filter-bar">
+              <h3 style="font-size: 14.5px; font-weight: 700;">Schedule &amp; Milestones</h3>
+              <div class="filter-controls">
+                <select id="taskFilter" class="select filter-select" aria-label="Filter by status">
+                  <option value="all">All Status</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="Milestone">Milestones</option>
+                </select>
+                <select id="priorityFilter" class="select filter-select" aria-label="Filter by priority">
+                  <option value="all">All Priority</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+            <div id="taskListContainer"></div>
+          </div>
+
+          <div class="disclosure-note no-print" style="margin-bottom: 0;">
+            <strong>Local Storage Disclosure:</strong> Tasks and milestones are saved locally on this device (not cloud-synced). Use <em>Export JSON</em> to download a portable backup.
+          </div>
+        </section>
+
+        <!-- =========================================================
+             2. AI DOCUMENT STUDIO (LIVE — STRUCTURED BUILDERS)
+             ========================================================= -->
+        <section id="view-documents" class="studio-view" style="display: none;">
+          <div class="disclosure-note no-print">
+            <strong>Transparency Disclosure:</strong> AI Document Studio generates structured, professional business templates locally from your inputs—not live cloud AI text generation. Edit any section inline before printing clean A4 PDFs.
+          </div>
+
+          <div class="panel no-print">
+            <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 10px;">Structured Business Document Builder</h2>
+            <form id="docBuilderForm" novalidate>
+              <div class="form-grid" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="docTemplateType">Document Type</label>
+                  <select id="docTemplateType" class="select">
+                    <option value="proposal">Business Proposal</option>
+                    <option value="report">Professional Monthly Report</option>
+                    <option value="brief">Client Project Brief</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="docOrgName">Your Company / Sender Name *</label>
+                  <input type="text" id="docOrgName" class="input" placeholder="e.g. SHERVEXION Technologies" maxlength="80" required />
+                </div>
+              </div>
+
+              <div class="form-grid" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="docClientName">Client / Recipient Name *</label>
+                  <input type="text" id="docClientName" class="input" placeholder="e.g. Apex Retail Pvt. Ltd." maxlength="80" required />
+                </div>
+                <div class="field">
+                  <label for="docProjectTitle">Project / Report Title *</label>
+                  <input type="text" id="docProjectTitle" class="input" placeholder="e.g. Digital Operations & Workflow Upgrade" maxlength="100" required />
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="docObjectives">Key Objectives, Scope &amp; Deliverables *</label>
+                <textarea id="docObjectives" class="textarea" rows="3" placeholder="Enter core goals, deliverables, timeline, or key metrics (one per line)..." maxlength="1500" required></textarea>
+              </div>
+
+              <div id="docFormError" class="form-error"></div>
+              <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 6px;">Build Editable Document</button>
+            </form>
+          </div>
+
+          <div class="doc-toolbar no-print">
+            <button type="button" id="printBusinessDocBtn" class="btn btn-primary btn-sm">Print / Save A4 PDF</button>
+            <button type="button" id="copyBusinessDocBtn" class="btn btn-secondary btn-sm">Copy Document Text</button>
+          </div>
+
+          <div id="businessDocSheet" class="doc-sheet editable-paper" contenteditable="true" aria-label="Editable Business Document">
+            <div class="paper-header">
+              <h2 style="font-size: 19px; font-weight: 700;">BUSINESS PROPOSAL</h2>
+              <div class="paper-meta">Prepared by: SHERVEXION AI Workspace &bull; Date: Ready for Review</div>
+            </div>
+            <div class="doc-block">
+              <strong>1. Executive Summary</strong>
+              <p style="margin-top: 4px;">Fill in the form above and click <em>Build Editable Document</em> to generate a structured proposal, report, or client brief. Every line in this sheet can be edited directly before printing.</p>
+            </div>
+            <div class="doc-block">
+              <strong>2. Scope of Work &amp; Deliverables</strong>
+              <p style="margin-top: 4px;">&bull; Structured requirement breakdown<br>&bull; Clear milestone delivery schedule<br>&bull; Transparent review and sign-off criteria</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             3. EDUCATION STUDIO (PRESERVED DUAL-PRINT TEACHER STUDIO)
+             ========================================================= -->
+        <section id="view-education" class="studio-view" style="display: none;">
+          <div class="disclosure-note no-print">
+            <strong>Education &amp; Teacher Studio:</strong> Create or edit bilingual worksheets and test papers inline. Use the dual-print buttons below to print a separate <strong>Student Copy</strong> (hides answers) or <strong>Teacher Answer Key</strong> on clean A4 paper.
+          </div>
+
+          <div class="panel no-print">
+            <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 10px;">Add Question to Worksheet</h2>
+            <form id="eduQuestionForm" novalidate>
+              <div class="form-grid" style="margin-bottom: 10px;">
+                <div class="field">
+                  <label for="eduPaperTitle">Worksheet / Exam Title</label>
+                  <input type="text" id="eduPaperTitle" class="input" value="Class 10 Science — Practice Assessment" maxlength="100" />
+                </div>
+                <div class="field">
+                  <label for="eduPaperMeta">Class / Subject / Marks</label>
+                  <input type="text" id="eduPaperMeta" class="input" value="Subject: Physics &bull; Max Marks: 20 &bull; Time: 45 Mins" maxlength="100" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="eduQuestionEn">Question Text (English) *</label>
+                <input type="text" id="eduQuestionEn" class="input" placeholder="e.g. Which mirror is used as a rear-view mirror in vehicles?" maxlength="400" required />
+              </div>
+
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="eduQuestionHi">Hindi Translation (Optional — Bilingual Support)</label>
+                <input type="text" id="eduQuestionHi" class="input" placeholder="e.g. वाहनों में पश्च-दृश्य दर्पण के रूप में किस दर्पण का उपयोग किया जाता है?" maxlength="400" />
+              </div>
+
+              <div class="field" style="margin-bottom: 10px;">
+                <label for="eduAnswerText">Answer Key / Solution Note *</label>
+                <input type="text" id="eduAnswerText" class="input" placeholder="e.g. Convex mirror / उत्तल दर्पण — Provides a wider field of view." maxlength="400" required />
+              </div>
+
+              <div id="eduFormError" class="form-error"></div>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+                <button type="submit" class="btn btn-primary btn-sm">Add Question &amp; Answer</button>
+                <button type="button" id="resetEduSampleBtn" class="btn btn-secondary btn-sm">Load Sample Paper</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="doc-toolbar no-print">
+            <button type="button" id="printStudentBtn" class="btn btn-primary btn-sm">Print Student Copy (Hides Answers)</button>
+            <button type="button" id="printAnswersBtn" class="btn btn-secondary btn-sm">Print Teacher Answer Key</button>
+          </div>
+
+          <div id="eduEditablePaper" class="doc-sheet editable-paper" contenteditable="true" aria-label="Editable Worksheet Paper">
+            <div class="paper-header">
+              <h2 id="renderPaperTitle" style="font-size: 18px; font-weight: 700;">Class 10 Science — Practice Assessment</h2>
+              <div id="renderPaperMeta" class="paper-meta">Subject: Physics &bull; Max Marks: 20 &bull; Time: 45 Mins</div>
+            </div>
+
+            <div id="eduQuestionsSection" class="questions-section">
+              <div class="q-block">
+                <strong>Q1.</strong> Which mirror is used as a rear-view mirror in vehicles?
+                <span class="q-hindi">वाहनों में पश्च-दृश्य दर्पण के रूप में किस दर्पण का उपयोग किया जाता है?</span>
+              </div>
+            </div>
+
+            <div id="eduAnswerKeySection" class="answer-key-section">
+              <div class="answer-key-title">Answer Key (Teacher Reference Only)</div>
+              <div id="eduAnswersList">
+                <div class="q-block">
+                  <strong>Ans 1.</strong> Convex mirror / उत्तल दर्पण — Provides a wider field of view and forms an erect image.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             4. COMING SOON PREVIEWS
+             ========================================================= -->
+        <section id="view-intelligence" class="studio-view" style="display: none;">
+          <div class="panel">
+            <div class="card-header">
+              <div>
+                <div class="section-eyebrow">Module Preview</div>
+                <h2 style="font-size: 19px; font-weight: 700;">Business Intelligence Suite</h2>
+              </div>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 14px;">
+              Currently in structured product design. This module will help founders validate markets and document competitor positioning without guesswork.
+            </p>
+            <ul class="feature-list">
+              <li>Structured Market Sizing &amp; Segment Research Templates</li>
+              <li>Competitor Feature &amp; Pricing Comparison Matrices</li>
+              <li>Customer Problem Discovery Interview Logs</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="view-marketing" class="studio-view" style="display: none;">
+          <div class="panel">
+            <div class="card-header">
+              <div>
+                <div class="section-eyebrow">Module Preview</div>
+                <h2 style="font-size: 19px; font-weight: 700;">Brand &amp; Marketing Studio</h2>
+              </div>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 14px;">
+              Planned for Phase 2. Built to give small teams clear brand positioning documents and structured campaign calendars.
+            </p>
+            <ul class="feature-list">
+              <li>Brand Positioning &amp; Value Proposition Worksheets</li>
+              <li>Multi-Channel Campaign &amp; Content Launch Planner</li>
+              <li>Ad Copy Drafting &amp; Manual Campaign Review Logs</li>
+            </ul>
+          </div>
+        </section>
+
+        <section id="view-operations" class="studio-view" style="display: none;">
+          <div class="panel">
+            <div class="card-header">
+              <div>
+                <div class="section-eyebrow">Module Preview</div>
+                <h2 style="font-size: 19px; font-weight: 700;">Business Operations Suite</h2>
+              </div>
+              <span class="badge badge-soon">Coming Soon</span>
+            </div>
+            <p style="color: var(--text-secondary); margin-bottom: 14px;">
+              Planned for Phase 3. Focused on repeatable SOP documentation and structured customer issue tracking.
+            </p>
+            <ul class="feature-list">
+              <li>Standard Operating Procedure (SOP) Document Templates</li>
+              <li>Customer Feedback &amp; Resolution Logs</li>
+              <li>Monthly Operational Review Checklists</li>
+            </ul>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Undo / Restore Confirmation Toast -->
+  <div id="undoToast" class="toast-bar no-print" role="status" aria-live="polite">
+    <span id="undoToastMsg" style="font-size: 12.5px;">Item removed.</span>
+    <button type="button" id="undoRestoreBtn" class="btn btn-primary btn-xs">Undo Restore</button>
+  </div>
+
+  <!-- Preferences & Data Backup Modal -->
+  <div id="settingsModal" class="modal-overlay no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size: 15.5px; font-weight: 700;">Workspace Preferences &amp; Data Control</h3>
+        <button type="button" id="closeSettingsBtn" class="btn btn-ghost btn-sm">&times;</button>
+      </div>
+
+      <div class="field" style="margin-bottom: 12px;">
+        <label for="prefTextSize">Interface Text Size</label>
+        <select id="prefTextSize" class="select">
+          <option value="small">Compact (Small)</option>
+          <option value="default" selected>Standard (Default)</option>
+          <option value="large">Comfortable (Large)</option>
+        </select>
+      </div>
+
+      <div class="field" style="margin-bottom: 14px;">
+        <label for="prefContrast">Surface Contrast</label>
+        <select id="prefContrast" class="select">
+          <option value="standard" selected>Obsidian &amp; Charcoal (Standard)</option>
+          <option value="high">Deep Black (High Contrast)</option>
+        </select>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <button type="button" id="savePrefsBtn" class="btn btn-primary btn-full">Save Display Preferences</button>
+        <button type="button" id="modalExportBtn" class="btn btn-secondary btn-full">Download JSON Data Backup</button>
+        <label class="btn btn-secondary btn-full" style="cursor: pointer;">
+          Restore Data from JSON Backup
+          <input type="file" id="importBackupInput" accept=".json,application/json" style="display: none;" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

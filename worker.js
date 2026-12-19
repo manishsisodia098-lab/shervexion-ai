@@ -1,0 +1,108 @@
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    // 1. Health Check Route
+    if (url.pathname === "/api/health") {
+      return Response.json({
+        ok: true,
+        service: "SHERVEXION AI Study Engine",
+        hasKey: Boolean(env.GROQ_API_KEY)
+      });
+    }
+
+    // 2. Main AI Study Assistant Route
+    if (url.pathname === "/api/study") {
+      if (request.method !== "POST") {
+        return Response.json({ error: "Use POST method" }, { status: 405 });
+      }
+
+      if (!env.GROQ_API_KEY) {
+        return Response.json(
+          { error: "Server API key not configured yet." },
+          { status: 500 }
+        );
+      }
+
+      try {
+        const body = await request.json();
+        const topic = String(body.topic || "").trim();
+        const lang = ["Hindi", "Hinglish", "English"].includes(body.language)
+          ? body.language
+          : "Hinglish";
+
+        if (topic.length < 3) {
+          return Response.json(
+            { error: "Please enter at least 3 characters." },
+            { status: 400 }
+          );
+        }
+        if (topic.length > 2000) {
+          return Response.json(
+            { error: "Input too long. Max 2000 characters allowed." },
+            { status: 400 }
+          );
+        }
+
+        const systemPrompt = `You are SHERVEXION AI, an expert Indian exam tutor for Class 9-12 and college students.
+Respond ONLY in valid JSON with this exact structure:
+{
+  "subject": "Detected Subject (e.g. Physics, History, Biology)",
+  "explanation": "Clear, simple step-by-step explanation in ${lang} (4-6 short paragraphs or bullet lines)",
+  "shortNotes": ["Point 1", "Point 2", "Point 3", "Point 4", "Point 5"],
+  "mcqs": [
+    {
+      "question": "Exam-style question",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "answerIndex": 0,
+      "explanation": "Short reason why this answer is correct in ${lang}"
+    }
+  ]
+}
+Generate exactly 5 high-yield MCQs. Keep language crisp, accurate, and easy to read on mobile.`;
+
+                      const groqUrl = "https://api." + "groq" + ".com/openai/v1/chat/completions";
+
+        const groqRes = await fetch(groqUrl, {
+
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            model: "llama-3.3-70b-versatile",
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: `Topic or Notes:\n${topic}` }
+            ],
+            temperature: 0.4,
+            max_tokens: 1600,
+            response_format: { type: "json_object" }
+          })
+        });
+
+        if (!groqRes.ok) {
+          return Response.json(
+            { error: "AI service busy. Please try again in a few seconds." },
+            { status: 502 }
+          );
+        }
+
+        const data = await groqRes.json();
+        const content = data.choices?.[0]?.message?.content || "{}";
+        const parsed = JSON.parse(content);
+
+        return Response.json({ ok: true, result: parsed });
+      } catch (err) {
+        return Response.json(
+          { error: "Failed to process study request." },
+          { status: 500 }
+        );
+      }
+    }
+
+    // 3. Serve static files (index.html, studio.html, app.js, style.css)
+    return env.ASSETS.fetch(request);
+  }
+};
