@@ -829,3 +829,211 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 })();
+/* =========================================================
+   SHERVEXION AI — STAGE 2: SPACED REVISION & WEAK TOPIC ENGINE
+   Appended safely at bottom of app.js (Zero breaking changes)
+   ========================================================= */
+(function initShervexionStage2() {
+  const WEAK_KEY = "shervexion_weak_topics_v1";
+  const PLAN_KEY = "shervexion_spaced_revisions_v1";
+
+  function loadList(key) {
+    try {
+      return JSON.parse(localStorage.getItem(key) || "[]");
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveList(key, arr) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr));
+    } catch (_) {}
+  }
+
+  function formatFutureDate(daysAhead) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+  }
+
+  function injectStage2Panel() {
+    const addRevBtn = Array.from(document.querySelectorAll("button")).find(
+      (b) => b.textContent && b.textContent.includes("Add Revision")
+    );
+    if (!addRevBtn || document.getElementById("svx-stage2-box")) return;
+
+    const topicInput = document.querySelector("textarea");
+    const rawTopic = (topicInput && topicInput.value.trim()) || "Current Study Topic";
+    const shortTopic = rawTopic.length > 48 ? rawTopic.slice(0, 48) + "..." : rawTopic;
+
+    // Hijack old single button safely to schedule Day 1, Day 3, Day 7
+    addRevBtn.textContent = "✓ Save Day 1, Day 3 & Day 7 Revision Plan";
+
+    const box = document.createElement("div");
+    box.id = "svx-stage2-box";
+    box.style.cssText =
+      "margin:14px 0;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;";
+
+    const d1 = formatFutureDate(1);
+    const d3 = formatFutureDate(3);
+    const d7 = formatFutureDate(7);
+
+    box.innerHTML = `
+      <div style="font-weight:700;font-size:14px;color:#1e3a8a;margin-bottom:6px;">
+        📅 Spaced Revision Schedule (${shortTopic})
+      </div>
+      <div style="font-size:13px;color:#1e40af;line-height:1.55;">
+        • <b>Day 1 (${d1}):</b> 10-min quick active recall & short notes check<br>
+        • <b>Day 3 (${d3}):</b> Re-attempt 5 MCQs without looking at notes<br>
+        • <b>Day 7 (${d7}):</b> Final exam-speed self-test & weak-point lock
+      </div>
+      <div id="svx-rev-status" style="margin-top:8px;font-size:12.5px;font-weight:600;color:#059669;"></div>
+    `;
+
+    addRevBtn.parentNode.insertBefore(box, addRevBtn.nextSibling);
+
+    addRevBtn.addEventListener("click", () => {
+      const plans = loadList(PLAN_KEY);
+      const tasks = [
+        { id: Date.now() + 1, topic: shortTopic, stage: "Day 1 Recall", due: d1, done: false },
+        { id: Date.now() + 2, topic: shortTopic, stage: "Day 3 MCQ Check", due: d3, done: false },
+        { id: Date.now() + 3, topic: shortTopic, stage: "Day 7 Final Lock", due: d7, done: false }
+      ];
+      saveList(PLAN_KEY, [...tasks, ...plans]);
+
+      // Also push into existing Productivity Studio tasks if standard key exists
+      ["tasks", "shervexion_tasks", "plannerItems", "svx_tasks"].forEach((k) => {
+        const existing = localStorage.getItem(k);
+        if (existing) {
+          try {
+            const parsed = JSON.parse(existing);
+            if (Array.isArray(parsed)) {
+              tasks.forEach((t) =>
+                parsed.unshift({
+                  id: t.id,
+                  title: `[${t.stage} - ${t.due}] ${t.topic}`,
+                  text: `[${t.stage} - ${t.due}] ${t.topic}`,
+                  completed: false,
+                  done: false,
+                  category: "Revision"
+                })
+              );
+              localStorage.setItem(k, JSON.stringify(parsed));
+            }
+          } catch (_) {}
+        }
+      });
+
+      const statusEl = document.getElementById("svx-rev-status");
+      if (statusEl) {
+        statusEl.textContent = "✅ Day 1, Day 3 & Day 7 revision tasks saved! Check tracker below.";
+      }
+      renderTracker();
+    });
+  }
+
+  function renderTracker() {
+    let host = document.getElementById("svx-tracker-dashboard");
+    const targetParent =
+      document.querySelector(".container") || document.querySelector("main") || document.body;
+
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "svx-tracker-dashboard";
+      host.style.cssText =
+        "margin:18px auto;max-width:1120px;padding:16px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 4px 12px rgba(15,23,42,0.05);";
+      targetParent.appendChild(host);
+    }
+
+    const plans = loadList(PLAN_KEY);
+    const weaks = loadList(WEAK_KEY);
+    const completedCount = plans.filter((p) => p.done).length;
+
+    host.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <strong style="font-size:15px;color:#0f172a;">🎯 Student Revision & Weak Topic Tracker</strong>
+        <span style="font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#2563eb;">
+          ${completedCount}/${plans.length} Revisions Done
+        </span>
+      </div>
+      <div style="font-size:13px;color:#475569;margin-bottom:10px;">
+        <b>Active Day 1–3–7 Queue:</b> ${
+          plans.length === 0
+            ? "No revision tasks saved yet. Generate a topic and click Save Revision Plan."
+            : ""
+        }
+      </div>
+      <div id="svx-plan-list" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;"></div>
+      <div style="font-size:13px;color:#b91c1c;font-weight:600;margin-bottom:6px;">
+        ⚠️ Weak Topics (Auto-detected from wrong MCQs):
+      </div>
+      <div id="svx-weak-list" style="font-size:13px;color:#475569;">
+        ${weaks.length === 0 ? "None yet — attempt MCQs to test your memory!" : ""}
+      </div>
+    `;
+
+    const planListEl = host.querySelector("#svx-plan-list");
+    plans.slice(0, 9).forEach((item) => {
+      const row = document.createElement("label");
+      row.style.cssText =
+        "display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;cursor:pointer;";
+      row.innerHTML = `
+        <input type="checkbox" ${item.done ? "checked" : ""} style="width:16px;height:16px;" />
+        <span style="${item.done ? "text-decoration:line-through;color:#94a3b8;" : "color:#0f172a;"}">
+          <b>${item.stage} (${item.due}):</b> ${item.topic}
+        </span>
+      `;
+      row.querySelector("input").addEventListener("change", (e) => {
+        item.done = e.target.checked;
+        saveList(PLAN_KEY, plans);
+        renderTracker();
+      });
+      planListEl.appendChild(row);
+    });
+
+    const weakListEl = host.querySelector("#svx-weak-list");
+    weaks.slice(0, 6).forEach((w) => {
+      const tag = document.createElement("div");
+      tag.style.cssText =
+        "display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-top:4px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;";
+      tag.innerHTML = `<span>📌 ${w.topic}</span><span style="font-size:11.5px;font-weight:700;">Needs Revision</span>`;
+      weakListEl.appendChild(tag);
+    });
+  }
+
+  // Track wrong MCQ clicks automatically
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    setTimeout(() => {
+      const card = btn.parentElement;
+      if (!card) return;
+      const fb = Array.from(card.children).find(
+        (el) => el !== btn && el.textContent && el.textContent.toLowerCase().includes("incorrect")
+      );
+      if (fb && fb.style.display !== "none") {
+        const topicInput = document.querySelector("textarea");
+        const topicName =
+          (topicInput && topicInput.value.trim().slice(0, 45)) || "Practice Concept";
+        const weaks = loadList(WEAK_KEY);
+        if (!weaks.some((w) => w.topic === topicName)) {
+          weaks.unshift({ topic: topicName, date: formatFutureDate(0) });
+          saveList(WEAK_KEY, weaks);
+          renderTracker();
+        }
+      }
+    }, 120);
+  });
+
+  // Watch DOM for AI output rendering
+  const observer = new MutationObserver(() => {
+    injectStage2Panel();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  window.addEventListener("load", () => {
+    injectStage2Panel();
+    renderTracker();
+  });
+})();
