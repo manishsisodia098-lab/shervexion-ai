@@ -1037,3 +1037,197 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTracker();
   });
 })();
+/* =========================================================
+   SHERVEXION AI — DEDICATED SPOKEN ENGLISH & CONFIDENCE STUDIO
+   ========================================================= */
+(function initSpokenEnglishStudio() {
+  function speakEnglish(text) {
+    if (!("speechSynthesis" in window)) {
+      alert("Audio playback is not supported on this browser.");
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-IN";
+    utter.rate = 0.92;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function buildEnglishSection() {
+    if (document.getElementById("svx-english-studio-section")) return;
+
+    const targetHost =
+      document.querySelector(".container") || document.querySelector("main") || document.body;
+
+    // 1. Add dedicated quick-jump button in Active Studios area if present
+    const studioBtns = Array.from(document.querySelectorAll("button, a")).filter(
+      (el) => el.textContent && el.textContent.includes("Education Studio")
+    );
+    if (studioBtns.length > 0 && !document.getElementById("svx-jump-english-btn")) {
+      const refBtn = studioBtns[0];
+      const jumpBtn = document.createElement("button");
+      jumpBtn.id = "svx-jump-english-btn";
+      jumpBtn.type = "button";
+      jumpBtn.className = refBtn.className || "btn btn-primary";
+      jumpBtn.style.cssText =
+        "margin-top:8px;width:100%;background:linear-gradient(135deg,#0f172a 0%,#1e293b 100%);color:#ffffff;justify-content:space-between;";
+      jumpBtn.innerHTML = `<span>🗣️ Spoken English Studio → Fluency & Confidence Coach</span><span class="badge badge-live">Pro</span>`;
+      jumpBtn.addEventListener("click", () => {
+        const sec = document.getElementById("svx-english-studio-section");
+        if (sec) sec.scrollIntoView({ behavior: "smooth" });
+      });
+      refBtn.parentNode.insertBefore(jumpBtn, refBtn.nextSibling);
+    }
+
+    // 2. Build Dedicated Pro Spoken English Studio Card
+    const section = document.createElement("div");
+    section.id = "svx-english-studio-section";
+    section.style.cssText =
+      "margin:22px auto;max-width:1120px;padding:20px;background:#ffffff;border:1.5px solid #bfdbfe;border-radius:16px;box-shadow:0 8px 24px rgba(37,99,235,0.08);";
+
+    section.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div>
+          <span style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#2563eb;">
+            SEPARATE PRO MODULE
+          </span>
+          <h2 style="font-size:20px;font-weight:800;color:#0f172a;margin-top:2px;">
+            🗣️ Spoken English & Confidence Coach
+          </h2>
+        </div>
+        <span class="badge badge-live">FREE AUDIO + AI</span>
+      </div>
+
+      <p style="font-size:13.5px;color:#475569;margin-bottom:14px;">
+        Apni baat Hindi/Hinglish mein likho ya tooti-footi English daalo — AI turant <b>Daily Casual</b> aur <b>Formal Pro English</b> dega, aur <b>🔊 Listen</b> dabakar sahi bolna seekho.
+      </p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button type="button" class="svx-eng-preset btn-secondary" data-text="Sir mujhe yeh topic samajh nahi aaya, kya aap ek baar phir samjha sakte hain?" style="font-size:12px;padding:6px 10px;">
+          + Ask Teacher Doubt
+        </button>
+        <button type="button" class="svx-eng-preset btn-secondary" data-text="Mera naam Aarav hai, main Class 10 mein padhta hoon aur mujhe science aur coding pasand hai." style="font-size:12px;padding:6px 10px;">
+          + Self Introduction
+        </button>
+        <button type="button" class="svx-eng-preset btn-secondary" data-text="I am go to school yesterday and my friend also come with me." style="font-size:12px;padding:6px 10px;">
+          + Fix My Grammar
+        </button>
+      </div>
+
+      <textarea id="svx-eng-input" rows="3" placeholder="Hindi, Hinglish ya English mein kuch bhi likho... (e.g., Mujhe sabke saamne English bolne mein dar lagta hai, kaise bolun?)" style="width:100%;margin-bottom:10px;"></textarea>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" id="svx-eng-submit" class="btn btn-primary" style="flex:1;min-width:180px;">
+          ✨ Make Me Speak Like a Pro
+        </button>
+        <button type="button" id="svx-eng-clear" class="btn btn-secondary">
+          Clear
+        </button>
+      </div>
+
+      <div id="svx-eng-error" style="display:none;color:#dc2626;font-size:13px;font-weight:600;margin-top:10px;"></div>
+      <div id="svx-eng-output" style="display:none;margin-top:16px;"></div>
+    `;
+
+    targetHost.appendChild(section);
+
+    // Preset chips
+    section.querySelectorAll(".svx-eng-preset").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.getElementById("svx-eng-input").value = chip.getAttribute("data-text");
+      });
+    });
+
+    document.getElementById("svx-eng-clear").addEventListener("click", () => {
+      document.getElementById("svx-eng-input").value = "";
+      document.getElementById("svx-eng-output").style.display = "none";
+      document.getElementById("svx-eng-error").style.display = "none";
+    });
+
+    document.getElementById("svx-eng-submit").addEventListener("click", async () => {
+      const text = document.getElementById("svx-eng-input").value.trim();
+      const errEl = document.getElementById("svx-eng-error");
+      const outEl = document.getElementById("svx-eng-output");
+      const btn = document.getElementById("svx-eng-submit");
+
+      errEl.style.display = "none";
+      if (text.length < 2) {
+        errEl.textContent = "Pehle koi sentence ya situation likho.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Coach Preparing Pro English...";
+
+      try {
+        const res = await fetch("/api/english", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, mode: "coach" })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Unable to connect to English Coach.");
+        }
+
+        const r = data.result;
+        outEl.style.display = "block";
+        outEl.innerHTML = `
+          <div style="padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:700;color:#2563eb;">1. DAILY CASUAL ENGLISH (Friends & Class)</span>
+              <button type="button" class="svx-speak-btn btn-secondary" data-say="${encodeURIComponent(r.casualEnglish || "")}" style="padding:5px 10px;font-size:12px;">🔊 Listen</button>
+            </div>
+            <p style="font-size:15px;font-weight:600;color:#0f172a;">"${r.casualEnglish || ""}"</p>
+          </div>
+
+          <div style="padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:12px;font-weight:700;color:#1d4ed8;">2. FORMAL PRO ENGLISH (Teachers, Parents & Viva)</span>
+              <button type="button" class="svx-speak-btn btn-primary" data-say="${encodeURIComponent(r.formalEnglish || "")}" style="padding:5px 10px;font-size:12px;">🔊 Listen</button>
+            </div>
+            <p style="font-size:15px;font-weight:700;color:#0f172a;">"${r.formalEnglish || ""}"</p>
+          </div>
+
+          <div style="padding:12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:700;color:#059669;margin-bottom:4px;">💡 COACH TIP & GRAMMAR FIX</div>
+            <p style="font-size:13.5px;color:#065f46;">${r.grammarTipHinglish || ""}</p>
+          </div>
+
+          <div style="padding:12px;background:#ffffff;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;">
+            <div style="font-size:12px;font-weight:700;color:#0f172a;margin-bottom:6px;">🎭 MINI CONVERSATION PRACTICE</div>
+            ${(r.dialoguePractice || [])
+              .map(
+                (d) => `
+              <div style="margin-bottom:6px;font-size:13.5px;">
+                <b>${d.speaker}:</b> "${d.line}"
+                <button type="button" class="svx-speak-btn btn-secondary" data-say="${encodeURIComponent(d.line)}" style="padding:2px 8px;font-size:11px;margin-left:6px;">🔊</button>
+              </div>`
+              )
+              .join("")}
+          </div>
+
+          <div style="font-size:12.5px;color:#475569;">
+            <b>⚡ Power Words:</b> ${(r.powerWords || []).join(" • ")}
+          </div>
+        `;
+
+        outEl.querySelectorAll(".svx-speak-btn").forEach((sb) => {
+          sb.addEventListener("click", () => {
+            speakEnglish(decodeURIComponent(sb.getAttribute("data-say")));
+          });
+        });
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Make Me Speak Like a Pro";
+      }
+    });
+  }
+
+  window.addEventListener("load", buildEnglishSection);
+  setTimeout(buildEnglishSection, 800);
+})();
