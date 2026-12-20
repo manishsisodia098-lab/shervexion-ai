@@ -76,7 +76,8 @@ Generate exactly 5 high-yield MCQs. Keep language crisp, accurate, and easy to r
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
+            model: "openai/gpt-oss-120b",
+
             messages: [
               { role: "system", content: systemPrompt },
               { role: "user", content: `Topic or Notes:\n${topic}` }
