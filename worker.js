@@ -7,7 +7,7 @@ export default {
       return Response.json({
         ok: true,
         service: "SHERVEXION AI Study Engine",
-        hasKey: Boolean(env.GROQ_API_KEY)
+        hasKey: Boolean(env.GROQ_API_KEY && env.GROQ_API_KEY.trim())
       });
     }
 
@@ -17,7 +17,8 @@ export default {
         return Response.json({ error: "Use POST method" }, { status: 405 });
       }
 
-      if (!env.GROQ_API_KEY) {
+      const apiKey = String(env.GROQ_API_KEY || "").trim();
+      if (!apiKey) {
         return Response.json(
           { error: "Server API key not configured yet." },
           { status: 500 }
@@ -57,17 +58,21 @@ Respond ONLY in valid JSON with this exact structure:
       "answerIndex": 0,
       "explanation": "Short reason why this answer is correct in ${lang}"
     }
-  ]
+  ],
+  "revisionPlan": {
+    "day1": "Quick 10-min recall task for Day 1 in ${lang}",
+    "day3": "Practice & formula/concept check task for Day 3 in ${lang}",
+    "day7": "Full self-test & weak-point revision task for Day 7 in ${lang}"
+  }
 }
 Generate exactly 5 high-yield MCQs. Keep language crisp, accurate, and easy to read on mobile.`;
 
-                      const groqUrl = "https://api." + "groq" + ".com/openai/v1/chat/completions";
+        const groqUrl = "https://api." + "groq" + ".com/openai/v1/chat/completions";
 
         const groqRes = await fetch(groqUrl, {
-
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${env.GROQ_API_KEY}`,
+            "Authorization": `Bearer ${apiKey}`,
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
@@ -77,16 +82,21 @@ Generate exactly 5 high-yield MCQs. Keep language crisp, accurate, and easy to r
               { role: "user", content: `Topic or Notes:\n${topic}` }
             ],
             temperature: 0.4,
-            max_tokens: 1600,
+            max_tokens: 1800,
             response_format: { type: "json_object" }
           })
         });
 
         if (!groqRes.ok) {
-          return Response.json(
-            { error: "AI service busy. Please try again in a few seconds." },
-            { status: 502 }
-          );
+          const errText = await groqRes.text();
+          let errMsg = `AI Error (${groqRes.status})`;
+          try {
+            const errJson = JSON.parse(errText);
+            if (errJson.error?.message) {
+              errMsg = `AI Error (${groqRes.status}): ${errJson.error.message}`;
+            }
+          } catch (_) {}
+          return Response.json({ error: errMsg }, { status: 502 });
         }
 
         const data = await groqRes.json();
