@@ -146,7 +146,7 @@ Keep English natural, modern, and easy to speak aloud.`;
               { role: "system", content: systemPrompt },
               { role: "user", content: text }
             ],
-            temperature: 0.5,
+            temperature: 0.1,
             max_tokens: 1200,
             response_format: { type: "json_object" }
           })
@@ -158,6 +158,17 @@ Keep English natural, modern, and easy to speak aloud.`;
 
         const data = await groqRes.json();
         const parsed = JSON.parse(data.choices?.[0]?.message?.content || "{}");
+        if (parsed && Array.isArray(parsed.mcqs)) {
+  parsed.mcqs = parsed.mcqs.map((q) => {
+    if (typeof q.explanation === "string") {
+      const fixMatch = q.explanation.match(/change\s+answerIndex\s+to\s+([0-3])/i);
+      if (fixMatch) q.answerIndex = Number(fixMatch[1]);
+      q.explanation = q.explanation.split(/Wait,|Fix:/i)[0].trim();
+    }
+    return q;
+  });
+}
+
         return Response.json({ ok: true, result: parsed });
       } catch (err) {
         return Response.json({ error: "Failed to process Spoken English request." }, { status: 500 });
