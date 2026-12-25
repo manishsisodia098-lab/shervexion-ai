@@ -46,9 +46,10 @@ Respond ONLY in valid JSON with this exact structure:
     {
       "question": "Exam-style question",
       "options": ["Option A", "Option B", "Option C", "Option D"],
-      "answerIndex": 0,
-      "explanation": "Short reason why this answer is correct in ${lang}"
+      "explanation": "Solve step-by-step first, then state the single correct option clearly (no self-correction notes)",
+      "answerIndex": 0
     }
+    
   ],
   "revisionPlan": {
     "day1": "Quick 10-min recall task for Day 1 in ${lang}",
