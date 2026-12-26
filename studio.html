@@ -370,29 +370,19 @@
             <button type="button" id="printAnswersBtn" class="btn btn-secondary btn-sm">Print Teacher Answer Key</button>
           </div>
 
-          <div id="eduEditablePaper" class="doc-sheet editable-paper" contenteditable="true" aria-label="Editable Worksheet Paper">
-            <div class="paper-header">
-              <h2 id="renderPaperTitle" style="font-size: 18px; font-weight: 700;">Class 10 Science — Practice Assessment</h2>
-              <div id="renderPaperMeta" class="paper-meta">Subject: Physics &bull; Max Marks: 20 &bull; Time: 45 Mins</div>
-            </div>
+          <div id="eduEditablePaper" class="paper-sheet" contenteditable="true" aria-label="Editable Worksheet">
+  <div class="paper-header">
+    <h2 id="renderPaperTitle" style="margin:0; font-size:20px; font-weight:700;">Coaching Test Paper</h2>
+    <div id="renderPaperMeta" class="paper-meta">Class 10 • Subject • Max Marks: 20 • Time: 45 Mins</div>
+  </div>
 
-            <div id="eduQuestionsSection" class="questions-section">
-              <div class="q-block">
-                <strong>Q1.</strong> Which mirror is used as a rear-view mirror in vehicles?
-                <span class="q-hindi">वाहनों में पश्च-दृश्य दर्पण के रूप में किस दर्पण का उपयोग किया जाता है?</span>
-              </div>
-            </div>
+  <div id="eduQuestionsSection" class="paper-questions"></div>
 
-            <div id="eduAnswerKeySection" class="answer-key-section">
-              <div class="answer-key-title">Answer Key (Teacher Reference Only)</div>
-              <div id="eduAnswersList">
-                <div class="q-block">
-                  <strong>Ans 1.</strong> Convex mirror / उत्तल दर्पण — Provides a wider field of view and forms an erect image.
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+  <div id="eduAnswerKeySection" class="paper-answer-key">
+    <div class="answer-key-title">Answer Key (Teacher Reference Only)</div>
+    <div id="eduAnswersList"></div>
+  </div>
+</div>
 
         <!-- =========================================================
              4. COMING SOON PREVIEWS
@@ -504,5 +494,55 @@
   </div>
 
   <script src="app.js"></script>
+  <script>
+document.addEventListener("DOMContentLoaded", function () {
+  const toolbar = document.querySelector(".doc-toolbar");
+  const btnStudent = toolbar ? toolbar.children[0] : null;
+  const btnTeacher = toolbar ? toolbar.children[1] : null;
+
+  if (btnStudent) {
+    btnStudent.onclick = function () {
+      document.body.classList.add("hide-answer-key");
+      window.print();
+      setTimeout(() => document.body.classList.remove("hide-answer-key"), 500);
+    };
+  }
+
+  if (btnTeacher) {
+    btnTeacher.onclick = function () {
+      document.body.classList.remove("hide-answer-key");
+      window.print();
+    };
+  }
+
+  const qSection = document.getElementById("eduQuestionsSection");
+  const aList = document.getElementById("eduAnswersList");
+
+  if (qSection) {
+    const observer = new MutationObserver(() => {
+      qSection.querySelectorAll(".q-block").forEach((block) => {
+        if (!block.querySelector(".del-q-btn")) {
+          block.style.position = "relative";
+          block.style.paddingRight = "32px";
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "del-q-btn no-print";
+          delBtn.innerHTML = "✕";
+          delBtn.style.cssText = "position:absolute; right:4px; top:2px; background:#ef4444; color:#fff; border:none; border-radius:4px; padding:2px 6px; font-size:11px; cursor:pointer;";
+          delBtn.onclick = function () {
+            const allBlocks = Array.from(qSection.querySelectorAll(".q-block"));
+            const idx = allBlocks.indexOf(block);
+            block.remove();
+            if (aList && aList.children[idx]) aList.children[idx].remove();
+          };
+          block.appendChild(delBtn);
+        }
+      });
+    });
+    observer.observe(qSection, { childList: true });
+  }
+});
+</script>
+
 </body>
 </html>

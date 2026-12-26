@@ -436,3 +436,16 @@ input:focus, textarea:focus, select:focus {
   font-weight: 500;
   margin-top: 8px;
 }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  body * { visibility: hidden !important; }
+  #eduEditablePaper, #eduEditablePaper * { visibility: visible !important; }
+  #eduEditablePaper {
+    position: fixed !important; left: 0 !important; top: 0 !important;
+    width: 100% !important; max-width: 100% !important; margin: 0 !important;
+    padding: 15px !important; border: 2px solid #0f172a !important;
+    box-shadow: none !important; background: #fff !important; color: #000 !important;
+  }
+  .no-print, .del-q-btn { display: none !important; }
+  body.hide-answer-key #eduAnswerKeySection { display: none !important; }
+}
