@@ -247,8 +247,8 @@
   </div>
   <script src="app.js"></script>
   <script src="upgrade.js"></script>
-  <script src="braingame.js"></script>
-  <script src="dockfix.js"></script>
+  
+<script src="dockfix.js"></script>
   <script src="powertools.js"></script>
 <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/4f3614cb3b83ec90fc42578418984bb0"></script>
 <div id="container-4f3614cb3b83ec90fc42578418984bb0"></div>
@@ -259,7 +259,85 @@
 
 
 
+  <script>
+(function() {
+  if (window.__SVX_CLEAN_BOOT) return;
+  window.__SVX_CLEAN_BOOT = true;
 
+  function showTab(tab) {
+    if (tab === "games") {
+      window.location.href = "games.html";
+      return;
+    }
+    if (tab === "studio") {
+      window.location.href = "studio.html";
+      return;
+    }
+
+    var map = {
+      home: document.getElementById("svx-home-launcher"),
+      arena: document.getElementById("svx-subject-arena"),
+      tuition: document.getElementById("svx-pocket-tuition"),
+      study: document.getElementById("svx-sec-study")
+    };
+
+    Object.keys(map).forEach(function(k) {
+      if (map[k]) {
+        map[k].style.display = (k === tab) ? "block" : "none";
+        map[k].style.pointerEvents = "auto";
+      }
+    });
+
+    var allDivs = document.querySelectorAll("section, header, div");
+    for (var i = 0; i < allDivs.length; i++) {
+      var el = allDivs[i];
+      if (el.id && el.id.indexOf("svx-") === 0) continue;
+      if (el.querySelector("#svx-subject-arena, #svx-pocket-tuition, #svx-sec-study, #svx-pro-dock")) continue;
+      var txt = el.textContent || "";
+      if (txt.indexOf("STUDY SMARTER. CRACK EVERY EXAM.") !== -1 && el.offsetHeight < 900) {
+        el.style.display = (tab === "home") ? "" : "none";
+      }
+      if ((txt.indexOf("AI Board Exam Paper") !== -1 || txt.indexOf("Student Feedback") !== -1) && el.offsetHeight < 1300 && !el.querySelector("#svx-pro-dock")) {
+        el.style.display = (tab === "study") ? "block" : "none";
+      }
+    }
+
+    var dockTabs = document.querySelectorAll(".svx-dock-tab");
+    for (var j = 0; j < dockTabs.length; j++) {
+      var name = (dockTabs[j].getAttribute("data-open") || "").toLowerCase();
+      if (name === tab) dockTabs[j].classList.add("active-dock");
+      else dockTabs[j].classList.remove("active-dock");
+    }
+
+    window.scrollTo(0, 0);
+  }
+
+  document.addEventListener("click", function(e) {
+    var btn = e.target.closest("[data-open], .svx-dock-tab, .svx-launch-card");
+    if (!btn) return;
+    var val = (btn.getAttribute("data-open") || btn.textContent || "").toLowerCase();
+
+    if (val.indexOf("game") !== -1 || val.indexOf("gym") !== -1 || val.indexOf("math") !== -1) { e.preventDefault(); showTab("games"); }
+
+    else if (val.indexOf("studio") !== -1) { e.preventDefault(); showTab("studio"); }
+    else if (val.indexOf("arena") !== -1) { setTimeout(function() { showTab("arena"); }, 120); }
+    else if (val.indexOf("tuition") !== -1) { setTimeout(function() { showTab("tuition"); }, 120); }
+    else if (val.indexOf("study") !== -1 || val.indexOf("booster") !== -1) { setTimeout(function() { showTab("study"); }, 120); }
+    else if (val.indexOf("home") !== -1) { setTimeout(function() { showTab("home"); }, 120); }
+  });
+
+  window.addEventListener("load", function() {
+    setTimeout(function() {
+      var h = (window.location.hash || "").replace("#", "").toLowerCase();
+      if (h === "arena" || h === "tuition" || h === "study") {
+        showTab(h);
+      } else {
+        showTab("home");
+      }
+    }, 1700);
+  });
+})();
+</script>
 
 </body>
 </html>

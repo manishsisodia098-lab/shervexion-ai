@@ -195,56 +195,73 @@
     }
 
     // 5. Switch Sections Cleanly
-    function openSection(sec) {
-      if (sec === "studio") {
-        window.location.href = "studio.html";
-        return;
-      }
-
-      if (sec === "arena" && !document.getElementById("svx-subject-arena")) {
-        ensureScript("allsubjects.js", () => openSection("arena"));
-        return;
-      }
-      if (sec === "tuition" && !document.getElementById("svx-pocket-tuition")) {
-        ensureScript("tuitionteacher.js", () => openSection("tuition"));
-        return;
-      }
-
-      if (dock) {
-        dock.querySelectorAll(".svx-dock-tab").forEach(b => {
-          b.classList.toggle("active-dock", b.dataset.openSec === sec);
-        });
-      }
-
-      const sections = {
-        home: document.getElementById("svx-home-launcher"),
-        arena: document.getElementById("svx-subject-arena"),
-        tuition: document.getElementById("svx-pocket-tuition"),
-        study: document.getElementById("svx-super-app"),
-        games: document.getElementById("svx-brain-gym"),
-        power: document.getElementById("svx-power-tools")
-      };
-
-      Object.keys(sections).forEach(key => {
-        if (sections[key]) {
-          sections[key].style.display = (key === sec) ? "block" : "none";
-        }
-      });
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      function openSection(sec) {
+    if (sec === "studio") {
+      window.location.href = "studio.html";
+      return;
+    }
+    if (sec === "games") {
+      window.location.href = "games.html";
+      return;
     }
 
-    if (!window._svxNavBound) {
-      window._svxNavBound = true;
-      document.addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-open-sec]");
-        if (btn) openSection(btn.dataset.openSec);
+        if (sec === "arena" && !document.getElementById("svx-subject-arena")) {
+      ensureScript("allsubjects.js", () => openSection("arena"));
+      return;
+    }
+    if (sec === "tuition" && !document.getElementById("svx-pocket-tuition")) {
+      ensureScript("tuitionteacher.js", () => openSection("tuition"));
+      return;
+    }
+
+    if (dock) {
+      dock.querySelectorAll(".svx-dock-tab").forEach(b => {
+        b.classList.toggle("active-dock", b.dataset.open === sec);
       });
     }
 
-    openSection("home");
-    document.title = "SHERVEXION AI — Smart Study, Tuition & Brain Gym | Learn • Grow • Achieve";
+    const sections = {
+      home: document.getElementById("svx-home-launcher"),
+      arena: document.getElementById("svx-subject-arena"),
+      tuition: document.getElementById("svx-pocket-tuition"),
+      study: document.getElementById("svx-sec-study")
+    };
+
+    Object.keys(sections).forEach(key => {
+      if (sections[key]) {
+        sections[key].style.display = (key === sec) ? "block" : "none";
+      }
+    });
+    const homeBox = document.getElementById("svx-home-launcher");
+
+    if (homeBox && homeBox.parentElement) {
+      Array.from(homeBox.parentElement.children).forEach(el => {
+        if (el.id && el.id.startsWith("svx-sec-")) return;
+        if (el.id === "svx-pro-dock" || el.id === "svx-scroll-arrows") return;
+        el.style.display = (sec === "home") ? "" : "none";
+      });
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+
+  if (!window._svxNavBound) {
+    window._svxNavBound = true;
+    document.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-open]");
+      if (btn) openSection(btn.dataset.open);
+    });
+  }
+
+  const startHash = (window.location.hash || "").replace("#", "").toLowerCase();
+  if (startHash === "arena" || startHash === "tuition" || startHash === "study") {
+    openSection(startHash);
+  } else {
+    openSection("home");
+  }
+  document.title = "SHERVEXION AI — Smart Study, Tuition & Brain Gym";
+}
+
 
   window.addEventListener("load", () => setTimeout(initFinalCleanApp, 900));
   setTimeout(initFinalCleanApp, 1500);

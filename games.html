@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHERVEXION AI — Brain &amp; Math Gym</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f1f5f9; color: #0f172a; padding-bottom: 85px; }
+    .topbar { background: #ffffff; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 10; }
+    .topbar h1 { margin: 0; font-size: 17px; font-weight: 800; color: #0f172a; }
+    .back-btn { text-decoration: none; background: #eff6ff; color: #1d4ed8; padding: 6px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .container { max-width: 520px; margin: 16px auto; padding: 0 14px; }
+    .card { background: #ffffff; border-radius: 16px; padding: 20px; box-shadow: 0 4px 18px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    .card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .badge { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 9px 6px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #ffffff; border: none; }
+    .stats { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #475569; margin-bottom: 12px; }
+    .q-box { background: #f1f5f9; border-radius: 12px; padding: 20px; text-align: center; font-size: 26px; font-weight: 800; color: #0f172a; margin-bottom: 14px; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .input-row input { flex: 1; padding: 11px 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; }
+    .check-btn { padding: 11px 18px; border: none; border-radius: 10px; background: #16a34a; color: #ffffff; font-weight: 700; font-size: 15px; cursor: pointer; }
+    .feedback { min-height: 22px; text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+    .start-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #0f172a; color: #ffffff; font-weight: 700; font-size: 15px; cursor: pointer; }
+        .dock { position: fixed; bottom: 0; left: 0; right: 0; background: #ffffff; border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(5, 1fr); padding: 10px 0 14px 0; text-align: center; z-index: 9999; box-shadow: 0 -4px 16px rgba(0,0,0,0.06); }
+    .dock a { text-decoration: none; color: #64748b; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .dock a span { font-size: 22px; line-height: 1; }
+    .dock a.active { color: #2563eb; }
+
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>🎮 SHERVEXION Brain Arena</h1>
+    <a href="index.html" class="back-btn">← Home</a>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-head">
+        <h2 style="margin:0;font-size:18px;">🧠 Brain &amp; Math Gym</h2>
+        <span class="badge">Best: <span id="bg-best">0</span></span>
+      </div>
+
+      <div class="tabs">
+        <button type="button" id="tab-math" class="tab-btn active">Speed Math</button>
+        <button type="button" id="tab-iq" class="tab-btn">IQ Pattern</button>
+        <button type="button" id="tab-word" class="tab-btn">Word Master</button>
+      </div>
+
+      <div class="stats">
+        <span id="bg-score">Score: 0</span>
+        <span id="bg-timer">Time: 60s</span>
+      </div>
+
+      <div id="bg-question" class="q-box">13 - 7 = ?</div>
+
+      <div class="input-row">
+        <input type="text" id="bg-input" placeholder="Apna jawab likhein..." />
+        <button type="button" id="bg-check" class="check-btn">Check</button>
+      </div>
+
+      <div id="bg-feedback" class="feedback"></div>
+
+      <button type="button" id="bg-start" class="start-btn">⏱️ Start 60s Challenge</button>
+    </div>
+  </div>
+
+  <nav class="dock">
+    <a href="index.html"><span>🏠</span>Home</a>
+    <a href="index.html#arena"><span>🎯</span>Arena</a>
+    <a href="index.html#tuition"><span>🧑‍🏫</span>Tuition</a>
+    <a href="index.html#study"><span>⚡</span>Study</a>
+    <a href="games.html" class="active"><span>🎮</span>Games</a>
+  </nav>
+
+  <script>
+    (function() {
+      var mode = "math";
+      var score = 0;
+      var best = Number(localStorage.getItem("svx_games_best") || 0);
+      var timeLeft = 60;
+      var timerId = null;
+      var currentQ = "13 - 7 = ?";
+      var currentA = "6";
+      var iqIdx = 0;
+      var wIdx = 0;
+
+      var qEl = document.getElementById("bg-question");
+      var inputEl = document.getElementById("bg-input");
+      var checkBtn = document.getElementById("bg-check");
+      var startBtn = document.getElementById("bg-start");
+      var msgEl = document.getElementById("bg-feedback");
+      var scoreEl = document.getElementById("bg-score");
+      var timerEl = document.getElementById("bg-timer");
+      var bestEl = document.getElementById("bg-best");
+      var tMath = document.getElementById("tab-math");
+      var tIq = document.getElementById("tab-iq");
+      var tWord = document.getElementById("tab-word");
+
+      bestEl.textContent = best;
+
+      var iqBank = [
+        { q: "2, 6, 12, 20, ?", a: "30" },
+        { q: "3, 9, 27, 81, ?", a: "243" },
+        { q: "1, 4, 9, 16, 25, ?", a: "36" },
+        { q: "5, 11, 23, 47, ?", a: "95" },
+        { q: "100, 95, 85, 70, ?", a: "50" },
+        { q: "7, 14, 28, 56, ?", a: "112" }
+      ];
+
+      var wordBank = [
+        { q: "Unscramble: T S U D Y", a: "STUDY" },
+        { q: "Unscramble: B R I A N", a: "BRAIN" },
+        { q: "Unscramble: F O C S U", a: "FOCUS" },
+        { q: "Unscramble: S M R A T", a: "SMART" },
+        { q: "Unscramble: P O W R E", a: "POWER" },
+        { q: "Unscramble: L E A N R", a: "LEARN" }
+      ];
+
+      function setActiveTab(btn) {
+        [tMath, tIq, tWord].forEach(function(b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+      }
+
+      function nextQ() {
+        if (mode === "math") {
+          var ops = ["+", "-", "*"];
+          var op = ops[Math.floor(Math.random() * ops.length)];
+          var a = Math.floor(Math.random() * 20) + 5;
+          var b = Math.floor(Math.random() * 15) + 2;
+          if (op === "-" && b > a) { var t = a; a = b; b = t; }
+          if (op === "*") { a = Math.floor(Math.random() * 12) + 2; b = Math.floor(Math.random() * 12) + 2; }
+          var ans = op === "+" ? (a + b) : (op === "-" ? (a - b) : (a * b));
+          currentQ = a + " " + op + " " + b + " = ?";
+          currentA = String(ans);
+        } else if (mode === "iq") {
+          var itemI = iqBank[iqIdx % iqBank.length];
+          currentQ = itemI.q;
+          currentA = itemI.a;
+          iqIdx++;
+        } else {
+          var itemW = wordBank[wIdx % wordBank.length];
+          currentQ = itemW.q;
+          currentA = itemW.a;
+          wIdx++;
+        }
+        qEl.textContent = currentQ;
+        inputEl.value = "";
+      }
+
+      function checkAns() {
+        var val = (inputEl.value || "").trim().toUpperCase();
+        if (!val) return;
+        if (val === currentA.toUpperCase()) {
+          score += 10;
+          msgEl.style.color = "#16a34a";
+          msgEl.textContent = "✅ Sahi Jawab! (+10)";
+          if (score > best) {
+            best = score;
+            localStorage.setItem("svx_games_best", String(best));
+            bestEl.textContent = best;
+          }
+        } else {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "❌ Galat! Sahi jawab " + currentA + " tha";
+        }
+        scoreEl.textContent = "Score: " + score;
+        nextQ();
+        inputEl.focus();
+      }
+
+      checkBtn.onclick = checkAns;
+      inputEl.onkeydown = function(e) {
+        if (e.key === "Enter") { e.preventDefault(); checkAns(); }
+      };
+
+      startBtn.onclick = function() {
+        clearInterval(timerId);
+        score = 0;
+        timeLeft = 60;
+        scoreEl.textContent = "Score: 0";
+        msgEl.textContent = "";
+        timerEl.textContent = "Time: 60s";
+        nextQ();
+        inputEl.focus();
+        timerId = setInterval(function() {
+          timeLeft--;
+          timerEl.textContent = "Time: " + timeLeft + "s";
+          if (timeLeft <= 0) {
+            clearInterval(timerId);
+            msgEl.style.color = "#2563eb";
+            msgEl.textContent = "⏱️ Time Up! Final Score: " + score;
+          }
+        }, 1000);
+      };
+
+      tMath.onclick = function() { mode = "math"; setActiveTab(tMath); msgEl.textContent = ""; nextQ(); };
+      tIq.onclick = function() { mode = "iq"; setActiveTab(tIq); msgEl.textContent = ""; nextQ(); };
+      tWord.onclick = function() { mode = "word"; setActiveTab(tWord); msgEl.textContent = ""; nextQ(); };
+
+      nextQ();
+    })();
+  </script>
+</body>
+</html>
